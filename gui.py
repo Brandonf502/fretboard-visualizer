@@ -1,13 +1,16 @@
 import tkinter as tk
 from guitar import Guitar
 from scales import Scales
+from save import SaveManager
 
 class GuitarApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Guitar Fretboard VIsualizer")
+        self.root.title("Guitar Fretboard Visualizer")
         self.root.geometry("1200x500")
+
         self.controls = tk.Frame(self.root)
+
         self.tuning_controls = tk.Frame(self.root)
         self.selected_root = tk.StringVar()
         self.selected_root.set("C")
@@ -21,6 +24,8 @@ class GuitarApp:
 
         self.guitar = None
         self.music = Scales()
+        self.user = SaveManager()
+
 
         self.controls.pack(fill="x")
         self.tuning_controls.pack(fill="x")
@@ -65,6 +70,10 @@ class GuitarApp:
             self.controls,
             text="Apply",
             command=self.create_guitar
+        )
+        save_button = tk.Button(
+            self.controls,
+            text="Save",
         )
 
         root_menu = tk.OptionMenu(
@@ -268,6 +277,7 @@ class GuitarApp:
         self.guitar = Guitar(fret_count, tuning)
         self.guitar.play()
         self.draw_fretboard()
+        return self.guitar
 
     def update_scale(self, selection):
         self.draw_fretboard()
