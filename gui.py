@@ -2,6 +2,7 @@ import tkinter as tk
 from guitar import Guitar
 from scales import Scales
 from save import SaveManager
+from tkinter import simpledialog
 
 class GuitarApp:
     def __init__(self, root):
@@ -15,7 +16,9 @@ class GuitarApp:
         self.selected_root = tk.StringVar()
         self.selected_root.set("C")
         self.selected_mode = tk.StringVar()
-        self.selected_mode.set("major")
+        self.selected_mode.set("All")
+        self.selected_guitar = tk.StringVar()
+        self.selected_guitar.set("Standard")
         self.string_count = tk.IntVar()
         self.string_count.set(6)
         self.fret_count = tk.IntVar()
@@ -23,8 +26,13 @@ class GuitarApp:
         self.tuning_vars = []
 
         self.guitar = None
+        self.name = None
+        self.guitar_menu = None
+        self.saved_guitars = []
         self.music = Scales()
         self.user = SaveManager()
+
+
 
 
         self.controls.pack(fill="x")
@@ -50,6 +58,7 @@ class GuitarApp:
         self.canvas.bind("<Configure>", self.draw_fretboard)
 
     def build_controls(self,):
+        self.load_guitars()
         root_label = tk.Label(
             self.controls,
             text="Root:"
@@ -66,6 +75,10 @@ class GuitarApp:
             self.controls,
             text="Fret Count:"
         )
+        selected_guitar_label = tk.Label(
+            self.controls,
+            text="Selected Guitar:"
+        )
         apply_button = tk.Button(
             self.controls,
             text="Apply",
@@ -74,6 +87,13 @@ class GuitarApp:
         save_button = tk.Button(
             self.controls,
             text="Save",
+            command=self.save_fretboard,
+        )
+
+        load_button = tk.Button(
+            self.controls,
+            text="Load",
+            command=self.load_fretboard,
         )
 
         root_menu = tk.OptionMenu(
@@ -90,6 +110,14 @@ class GuitarApp:
             *self.music.modes,
             command=self.update_scale
         )
+
+        self.guitar_menu = tk.OptionMenu(
+            self.controls,
+            self.selected_guitar,
+            *self.saved_guitars,
+            command=lambda choice:self.load_fretboard
+        )
+
         string_count_menu = tk.Spinbox(
             self.controls,
             from_=1,
@@ -97,6 +125,7 @@ class GuitarApp:
             textvariable = self.string_count,
             command=self.tuning_settings
         )
+
         fret_count_menu = tk.Spinbox(
             self.controls,
             from_=5,
@@ -116,17 +145,24 @@ class GuitarApp:
 
         fret_count_label.pack(side="left")
         fret_count_menu.pack(side="left")
+        save_button.pack(side="right")
+        load_button.pack(side="right")
+        self.guitar_menu.pack(side="right")
+        selected_guitar_label.pack(side="right")
+
 
         apply_button.pack(side="left")
+
 
     def tuning_settings(self):
         string_count = self.string_count.get()
         for widget in self.tuning_controls.winfo_children():
             widget.destroy()
         self.tuning_vars = []
+        notes = ['E', 'A', 'D', 'G', 'B', 'E']
         for i in range(string_count):
             tuning_var = tk.StringVar()
-            tuning_var.set("")
+            tuning_var.set(f"{notes[i]}")
             self.tuning_vars.append(tuning_var)
             tuning_menu = tk.OptionMenu(
                 self.tuning_controls,
@@ -160,7 +196,8 @@ class GuitarApp:
 
     def draw_fretboard(self, event=None):
         if not self.guitar:
-            return
+            self.guitar = Guitar(22, ["E", "A", "D", "G", "B", "E"])
+            self.guitar.play()
 
         self.canvas.delete("all")
 
@@ -271,6 +308,7 @@ class GuitarApp:
     def create_guitar(self):
         fret_count = self.fret_count.get()
         tuning = []
+
         for string in self.tuning_vars:
             tuning.append(string.get())
 
@@ -282,10 +320,65 @@ class GuitarApp:
     def update_scale(self, selection):
         self.draw_fretboard()
 
+    def save_fretboard(self):
+        self.name = simpledialog.askstring("Guitar Name: ", "Enter Guitar Name")
+        if self.name == "":
+            self.name = ", ".join(self.guitar.tuning)
+        if self.name is None:
+            return
+        self.user.save_guitar(self.name, self.guitar.tuning, self.guitar.frets)
+        self.load_guitars()
+        self.update_guitars()
+
+
+    def load_guitars(self):
+        self.saved_guitars = []
+        for loaded_guitar in self.user.guitars:
+            name = loaded_guitar['name']
+            self.saved_guitars.append(name)
+        return self.saved_guitars
+
+    def load_fretboard(self):
+        try:
+            tuning, frets = self.user.load_guitar(self.selected_guitar.get())
+            self.guitar = Guitar(frets, tuning)
+            self.guitar.play()
+            self.draw_fretboard()
+            for note in tuning:
+                self.tuning_vars[tuning.index(note)].set(note)
+
+            if self.selected_guitar.get() == "Standard":
+                self.selected_guitar.set("Standard")
+                self.guitar = Guitar(22, ["E", "A", "D", "G", "B", "E"])
+                self.guitar.play()
+                self.draw_fretboard()
+
+
+        except TypeError:
+            return None
+
+    def update_guitars(self):
+        self.guitar_menu["menu"].delete(0, "end")
+        for guitar in self.saved_guitars:
+            self.guitar_menu["menu"].add_command(
+                label=guitar, command=lambda value=guitar: self.selected_guitar.set(value)
+            )
+
+
+def main():
+    root = tk.Tk()
+    app = GuitarApp(root)
+    root.mainloop()
+
+
+
+if __name__ == "__main__":
+    main()
 
 
 
 
-root = tk.Tk()
-app = GuitarApp(root)
-root.mainloop()
+
+
+
+

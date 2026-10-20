@@ -1,0 +1,122 @@
+[
+    {
+        "name": "Open E",
+        "tuning": [
+            "E",
+            "B",
+            "E",
+            "G#",
+            "B",
+            "F#"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Standard",
+        "tuning": [
+            "E",
+            "A",
+            "D",
+            "G",
+            "B",
+            "E"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Drop D",
+        "tuning": [
+            "D",
+            "A",
+            "D",
+            "G",
+            "B",
+            "E"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Open D",
+        "tuning": [
+            "D",
+            "A",
+            "D",
+            "G",
+            "A",
+            "D"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Open C",
+        "tuning": [
+            "C",
+            "G",
+            "C",
+            "G",
+            "C",
+            "E"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Open G",
+        "tuning": [
+            "D",
+            "G",
+            "D",
+            "G",
+            "B",
+            "D"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Open A",
+        "tuning": [
+            "E",
+            "A",
+            "E",
+            "A",
+            "C#",
+            "E"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Open B",
+        "tuning": [
+            "B",
+            "F#",
+            "B",
+            "F#",
+            "B",
+            "D#"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Alpha",
+        "tuning": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+        ],
+        "frets": 22
+    },
+    {
+        "name": "Alpha #",
+        "tuning": [
+            "A#",
+            "C",
+            "D",
+            "E",
+            "F#",
+            "G#"
+        ],
+        "frets": 22
+    }
+]
