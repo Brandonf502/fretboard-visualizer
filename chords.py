@@ -3,7 +3,7 @@ from scales import Scales
 class Chords:
     def __init__(self):
         self.scales = Scales()
-        self.chord = [True, False, True, False, True, False, False]
+        self.chord = [True, False, True, False, True, False, False, False]
         self.chord_type = str(input("Enter chord type: "))
 
     def major_chord(self):
@@ -11,12 +11,12 @@ class Chords:
         note = str(input("Enter a note: "))
         new_chord = []
         if chord == "major":
-            chord = self.scales.major(note)
+            filtered_chord, unfiltered_chord = self.scales.major(note)
 
         for index, interval in enumerate(self.chord):
             if interval:
                 chord = list(chord)
-                new_chord.append(chord[index])
+                new_chord.append(filtered_chord[index])
         chord = new_chord
         print(chord)
         return chord
@@ -53,7 +53,9 @@ class Chords:
         return chord
 
 
+chord = Chords()
 
+chord.major_chord()
 
 
 

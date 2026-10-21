@@ -204,15 +204,18 @@ class GuitarApp:
         string_count = self.guitar.string_count
         fret_count = self.guitar.frets
         tuning = self.guitar.tuning
+        string_width = 3.5
 
         margin = 50
         canvas_height = self.canvas.winfo_height()
         canvas_width = self.canvas.winfo_width()
         usable_width = canvas_width - (margin * 2)
+        fretboard_width = usable_width
 
         fretboard_height = 250
-        string_spacing = fretboard_height / (string_count - 1)
-        fret_spacing = usable_width / fret_count
+        string_padding = 15
+        string_spacing = (fretboard_height - 2 * string_padding) / (string_count - 1)
+        scale_length = fretboard_width / (1 - 2 ** (-fret_count / 12))
         fretboard_top = (canvas_height - fretboard_height) / 2
         fretboard_bottom = fretboard_top + fretboard_height
 
@@ -228,16 +231,22 @@ class GuitarApp:
             outline=""
         )
 
+        self.canvas.create_line(margin, fretboard_top, margin, fretboard_bottom, fill="silver", width=6)
+
+        self.draw_inlays(fret_count, scale_length, margin, fretboard_top, fretboard_height)
+
         for i in range(1, fret_count + 1):
-            x = margin + (fret_spacing * i)
+            x = margin + scale_length * (1 - 2 ** (-i / 12))
             self.canvas.create_line(x, fretboard_top, x, fretboard_bottom, fill="silver")
 
         for i in range(string_count):
             display_string = (string_count -1) - i
 
-            y = fretboard_top + (string_spacing * display_string)
-            self.canvas.create_line(x1, y, x2, y, fill="grey")
+
+            y = (fretboard_top + string_padding) + (string_spacing * display_string)
+            self.canvas.create_line(x1, y, x2, y, fill="grey", width=string_width)
             self.canvas.create_text(x1 - 10, y, text=tuning[i], fill="white")
+            string_width -= 0.5
 
         self.draw_notes(
             string_count,
@@ -245,7 +254,9 @@ class GuitarApp:
             margin,
             fretboard_top,
             string_spacing,
-            fret_spacing
+            scale_length,
+            string_padding
+
         )
 
     def draw_notes(
@@ -255,7 +266,9 @@ class GuitarApp:
             margin,
             fretboard_top,
             string_spacing,
-            fret_spacing
+            scale_length,
+            string_padding
+
     ):
         selected_mode = self.selected_mode.get()
         if selected_mode == "All":
@@ -272,16 +285,19 @@ class GuitarApp:
 
             # Y position stays the same for every note
             # on this particular string.
-            note_y = fretboard_top + (string_spacing * display_string)
+            note_y = (fretboard_top + string_padding) + (string_spacing * display_string)
 
             # Go through frets 1 through 22
             for j in range(1, fret_count + 1):
                 # Find the center of this fret space.
-                note_x = (
-                        margin
-                        + (fret_spacing * (j - 1))
-                        + (fret_spacing / 2)
-                )
+                left_fret = scale_length * (1 - 2 ** (-(j - 1) / 12))
+                right_fret = scale_length * (1 - 2 ** (-j / 12))
+                fret_width = right_fret - left_fret
+                diameter = fret_width * 0.7
+                radius = diameter / 2
+                if radius >= 10:
+                    radius = 10
+                note_x = (margin + (left_fret + right_fret) / 2)
 
                 # Get the actual note from your fretboard dictionary.
                 note = self.guitar.fretboard[string_key][j]
@@ -303,6 +319,44 @@ class GuitarApp:
                         text=note,
                         fill="black"
                     )
+
+    def draw_inlays(self, fret_count, scale_length, margin, fretboard_top, fretboard_height):
+        inlay_frets = [3,5,7,9,12,15,17,19,21,24]
+        radius = 6
+        for fret in inlay_frets:
+            if fret <= fret_count:
+                left_fret = scale_length * (1 - 2 ** (-(fret - 1) / 12))
+                right_fret = scale_length * (1 - 2 ** (-fret / 12))
+                fret_midpoint = margin + (left_fret + right_fret) / 2
+                inlay_y = fretboard_top + fretboard_height / 2
+                inlay_x = fret_midpoint
+                if fret != 12 and fret != 24:
+                    self.canvas.create_oval(
+                        inlay_x - radius,
+                        inlay_y - radius,
+                        inlay_x + radius,
+                        inlay_y + radius,
+                        fill="dark grey"
+                    )
+                elif fret == 12 or fret == 24:
+                    upper_inlay_y = fretboard_top + fretboard_height / 3
+                    lower_inlay_y = fretboard_top + fretboard_height * (2 / 3)
+                    self.canvas.create_oval(
+                        inlay_x - radius,
+                        upper_inlay_y - radius,
+                        inlay_x + radius,
+                        upper_inlay_y + radius,
+                        fill="dark grey"
+                    )
+                    self.canvas.create_oval(
+                        inlay_x - radius,
+                        lower_inlay_y - radius,
+                        inlay_x + radius,
+                        lower_inlay_y + radius,
+                        fill="dark grey"
+                    )
+                else:
+                    continue
 
 
     def create_guitar(self):
