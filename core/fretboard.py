@@ -1,4 +1,4 @@
-from strings import *
+from .strings import *
 
 class Fretboard:
     def __init__(self,tuning,string_count,frets):

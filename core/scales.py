@@ -13,7 +13,7 @@ class Scales:
     '''
     def __init__(self):
         self.notes = ['A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#']
-        self.modes = ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian', 'locrian']
+        self.modes = ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian', 'locrian', 'augmented']
         self.major_mode = []
         self.melodic_minor_mode = None
         self.dorian_mode = []
@@ -22,6 +22,7 @@ class Scales:
         self.mixolydian_mode = []
         self.aeolian_mode = []
         self.locrian_mode = []
+        self.augmented_mode = []
 
     def whole_step(self, note): ## Define what a whole step is in music theory ##
         if note in self.notes:
@@ -234,6 +235,67 @@ class Scales:
             self.locrian_mode = self.filter_scale(scale[0], scale)
         return self.locrian_mode, scale
 
+    def augmented(self, note):
+        scale = []
+        tet = self.notes
+        root = note
+        if note in self.notes:
+            scale.append(note)
+            note = self.whole_step(note)
+            note = self.half_step(note)
+            scale.append(note)
+            note = self.half_step(note)
+            scale.append(note)
+            note = self.whole_step(note)
+            note = self.half_step(note)
+            scale.append(note)
+            note = self.half_step(note)
+            scale.append(note)
+            note = self.whole_step(note)
+            note = self.half_step(note)
+            scale.append(note)
+
+            letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+            index = letters.index(root[0])
+            proper_scale = []
+            for i in range(6):
+                proper_scale.append(letters[index])
+                index += 1
+                if index == len(letters):
+                    index = 0
+
+            new_scale = []
+            for generated, filtered in zip(scale, proper_scale):
+                if generated == filtered:
+                    new_scale.append(filtered)
+                else:
+                    if generated in tet and filtered in tet:
+                        k = tet.index(generated)
+                        l = tet.index(filtered)
+                        distance = (k - l + 6) % 12 - 6
+                        whole_step_up = distance == 2
+                        whole_step_down = distance == -2
+                        half_step_up = distance == 1
+                        half_step_down = distance == -1
+                        if whole_step_up:
+                            new_scale.append(filtered + '##')
+                        elif whole_step_down:
+                            new_scale.append(filtered + 'bb')
+                        elif half_step_up:
+                            new_scale.append(filtered + '#')
+                        elif half_step_down:
+                            new_scale.append(filtered + 'b')
+
+            self.augmented_mode = new_scale
+
+
+        return self.augmented_mode, scale
+
+
+scale = Scales()
+
+b = scale.augmented('G')
+print(b)
 
 
 

@@ -1,6 +1,3 @@
-from guitar import *
-from scales import *
-
 def main():
     pass
 

@@ -1,8 +1,9 @@
 import tkinter as tk
-from guitar import Guitar
-from scales import Scales
-from save import SaveManager
+from core.guitar import Guitar
+from core.scales import Scales
+from core.save import SaveManager
 from tkinter import simpledialog
+
 
 class GuitarApp:
     def __init__(self, root):
@@ -82,7 +83,7 @@ class GuitarApp:
         apply_button = tk.Button(
             self.controls,
             text="Apply",
-            command=self.create_guitar
+            command=self.create_guitar,
         )
         save_button = tk.Button(
             self.controls,

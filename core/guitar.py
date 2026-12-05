@@ -1,4 +1,4 @@
-from fretboard import *
+from .fretboard import *
 '''
 Here we create the Guitar object. Pass it all of the information it needs, so that it may pass it to it's subsequent objects. 
 These are 'has a' attributes. Guitar has a fretboard and strings. Fretboard has frets, and notes(or strings). Strings have notes, and fret positions.

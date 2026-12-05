@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
-from guitar import Guitar
+
 
 class SaveManager:
     def __init__(self):
-        self.file = Path('guitars.json')
+        self.file = Path(__file__).resolve().parents[1] / "guitars.json"
         try:
             self.guitars = json.loads(self.file.read_text())
         except FileNotFoundError:
