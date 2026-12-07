@@ -53,9 +53,7 @@ class Chords:
         return chord
 
 
-chord = Chords()
 
-chord.major_chord()
 
 
 

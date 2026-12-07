@@ -162,7 +162,11 @@ class GuitarApp:
         notes = ['E', 'A', 'D', 'G', 'B', 'E']
         for i in range(string_count):
             tuning_var = tk.StringVar()
-            tuning_var.set(f"{notes[i]}")
+            if i < len(notes):
+                tuning_var.set(f"{notes[i]}")
+            else:
+                tuning_var.set("")
+
             self.tuning_vars.append(tuning_var)
             tuning_menu = tk.OptionMenu(
                 self.tuning_controls,
